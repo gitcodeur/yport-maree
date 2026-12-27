@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b2b">
+<title>Yport — Conditions en mer</title>
+<style>
+:root{color-scheme:dark;--bg:#071b2b;--panel:#102b3e;--panel2:#14364a;--muted:#9bb4c4;--text:#f2f8fb;--cyan:#59d5df;--line:#24465a;--green:#42d392;--yellow:#f4c65e;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#16445b 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:13px;letter-spacing:.18em;color:var(--cyan);font-weight:800}.date{color:var(--muted);font-size:13px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.04;margin:20px 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 24px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+button,.keyrow input{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#102b3e;color:var(--text);font:inherit}button{cursor:pointer}button.primary{background:var(--cyan);color:#06202c;border:0;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(145deg,rgba(20,54,74,.96),rgba(12,37,54,.96));border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}.hero{grid-column:span 12;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}.half{grid-column:span 6}.third{grid-column:span 4}.full{grid-column:span 12}
+.kicker{font-size:11px;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;font-weight:800}.big{font-size:42px;font-weight:800;letter-spacing:-.04em}.muted{color:var(--muted)}.status{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800;background:#183c4b;color:var(--cyan)}
+.status.good{background:#123d35;color:var(--green)}.status.warn{background:#493b1e;color:var(--yellow)}.status.bad{background:#4b272b;color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.metric{background:#0b2435;border-radius:13px;padding:12px}.metric b{display:block;font-size:21px}.metric span{font-size:12px;color:var(--muted)}
+h2{font-size:18px;margin:0 0 14px}.tides{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tide{padding:12px 8px;border-radius:13px;background:#0b2435;text-align:center}.tide b{display:block;font-size:20px}.tide small{color:var(--muted)}.tide em{font-style:normal;font-size:11px;color:var(--cyan)}
+.activity{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.activity:last-child{border:0}.activity strong{display:block}.activity small{color:var(--muted)}
+.sunrow{display:flex;justify-content:space-around;text-align:center}.sunrow b{font-size:24px;display:block}.weatherline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.weatherline:last-child{border:0}
+.keyrow{display:flex;gap:8px;flex-wrap:wrap}.keyrow input{flex:1;min-width:190px}.note{font-size:12px;color:var(--muted)}.error{color:var(--red);white-space:pre-wrap}.loading{color:var(--cyan)}.hourly{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px}.hour{background:#0b2435;border-radius:12px;padding:10px;min-width:92px;text-align:center}.hour b{display:block}.footer{margin-top:22px;color:var(--muted);font-size:12px}
+@media(max-width:680px){main{padding:20px 13px 40px}.hero{grid-template-columns:1fr}.half,.third{grid-column:span 12}.tides{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+<div class="top"><div class="brand">YPORT / SEA CONDITIONS</div><div class="date" id="updated">Chargement…</div></div>
+<h1>La mer, <span style="color:var(--cyan)">en un coup d’œil.</span></h1>
+<p class="sub">Yport, Seine-Maritime · Prévisions et marées actualisées automatiquement</p>
+<div class="actions"><button class="primary" id="refresh">↻ Actualiser les données</button><button id="today">Aujourd’hui</button><button id="tomorrow">Demain</button></div>
+<div class="grid" style="margin-top:16px">
+<section class="card hero">
+ <div><div class="kicker">Conditions du moment</div><div class="big" id="temp">—°</div><div id="weatherDesc" class="muted">Récupération des prévisions…</div><div style="margin-top:12px"><span class="status" id="overall">Analyse en cours</span></div></div>
+ <div class="metrics"><div class="metric"><b id="wind">—</b><span>Vent km/h</span></div><div class="metric"><b id="gust">—</b><span>Rafales km/h</span></div><div class="metric"><b id="waves">—</b><span>Vagues m</span></div><div class="metric"><b id="rain">—</b><span>Pluie mm</span></div><div class="metric"><b id="feels">—</b><span>Ressenti °C</span></div><div class="metric"><b id="coef">—</b><span>Coefficient</span></div></div>
+</section>
+<section class="card half"><div class="kicker">Marées · port de référence</div><h2 style="margin-top:5px">Horaires du jour</h2><div class="tides" id="tides"><div class="muted">Chargement des marées…</div></div><p class="note" id="tideNote">Port de Dieppe, référence régionale. Les horaires peuvent différer localement à Yport.</p></section>
+<section class="card half"><div class="kicker">Lumière du jour</div><h2 style="margin-top:5px">Soleil</h2><div class="sunrow"><div>🌅<b id="sunrise">—:—</b><small class="muted">Lever</small></div><div>🌇<b id="sunset">—:—</b><small class="muted">Coucher</small></div></div><div class="weatherline"><span>Durée du jour</span><b id="daylength">—</b></div></section>
+<section class="card full"><div class="kicker">Indice d’activité</div><h2 style="margin-top:5px">Que peut-on faire aujourd’hui ?</h2>
+<div class="activity"><div><strong>🚣 Kayak</strong><small id="kayakWhy">Évaluation des conditions marines</small></div><span class="status" id="kayak">—</span></div>
+<div class="activity"><div><strong>🏊 Natation</strong><small id="swimWhy">Évaluation des conditions marines</small></div><span class="status" id="swim">—</span></div>
+<div class="activity"><div><strong>🎣 Pêche</strong><small id="fishWhy">Évaluation des conditions et des marées</small></div><span class="status" id="fish">—</span></div>
+<p class="note">Ces indices sont indicatifs et ne remplacent jamais les bulletins officiels, les consignes des secours, les drapeaux de baignade ni l’observation sur place. La baignade n’est pas déclarée sûre par une simple prévision météo.</p></section>
+<section class="card full"><div class="kicker">Prochaines heures</div><h2 style="margin-top:5px">Évolution météo & mer</h2><div class="hourly" id="hourly"><span class="muted">Chargement…</span></div></section>
+<section class="card full"><div class="kicker">Données</div><h2 style="margin-top:5px">Source des marées</h2><p class="note" id="keyState">Clé API intégrée au site. Les horaires sont récupérés auprès de Tide Data pour le port de Dieppe, port de référence proche de Yport.</p></section>
+</div>
+<div class="footer">Météo et marine : <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:var(--cyan)">Open-Meteo</a> · Marées : <a href="https://tide-data.com" target="_blank" rel="noopener" style="color:var(--cyan)">Tide Data</a> · Yport (coordonnées approximatives : 49.737° N, 0.315° E).<br>Ne pas utiliser ce site comme outil de navigation ou de décision de sécurité.</div>
+</main>
+<script>
+const LAT=49.737, LON=0.315, PORT="dieppe";
+// Clé Tide Data fournie par le propriétaire du site.
+const TIDE_API_KEY="mk_ee66c229-32f9-41f7-8296-d1b4abf00695";
+const $=id=>document.getElementById(id);
+let selectedDate=new Date();
+const fmtDate=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const localTime=s=>s?new Date(s).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'—:—';
+const setStatus=(id,label,kind)=>{$(id).textContent=label;$(id).className='status '+(kind||'')};
+function weatherText(code){if(code===0)return'Ensoleillé';if([1,2].includes(code))return'Peu nuageux';if(code===3)return'Couvert';if([45,48].includes(code))return'Brouillard';if([51,53,55,61,63,65,80,81,82].includes(code))return'Pluie';if([71,73,75,77,85,86].includes(code))return'Neige';if([95,96,99].includes(code))return'Orage';return'Conditions variables'}
+function assess(wind,gust,wave,rain,coef){
+ let kayak=['Bon','good','Vent et vagues modérés. Vérifie toujours le courant et les conditions réelles.'];
+ if(wind>=25||gust>=35||wave>=1.2)kayak=['Déconseillé','bad','Vent fort, rafales ou vagues importantes.'];
+ else if(wind>=15||gust>=25||wave>=0.7)kayak=['Prudence','warn','Conditions exigeantes : expérience et équipement adaptés indispensables.'];
+ let swim=['Prudence','warn','La météo seule ne permet pas de confirmer une baignade sûre.'];
+ if(wave>=0.8||wind>=20||rain>=3)swim=['Déconseillé','bad','Mer agitée ou météo défavorable.'];
+ else if(wave<0.4&&wind<12&&rain<1)swim=['Conditions météo plutôt calmes','good','Cela ne garantit pas la sécurité : vérifier les drapeaux, courants et la surveillance.'];
+ let fish=['Variable','warn','Consulte les horaires et observe les conditions locales.'];
+ if(wind>=25||wave>=1.2)fish=['Déconseillé','bad','Conditions difficiles pour accéder au bord ou rester en sécurité.'];
+ else if(coef!==null&&coef>=45&&coef<=90&&wind<20&&wave<0.8)fish=['Plutôt favorable','good','Marée et météo potentiellement intéressantes ; adapte selon l’espèce et le spot.'];
+ return {kayak,swim,fish};
+}
+async function load(){
+ $('updated').textContent='Mise à jour…';$('overall').textContent='Analyse en cours';
+ const date=fmtDate(selectedDate);
+ try{
+  const weatherURL=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Europe%2FParis&forecast_days=3&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,weather_code&daily=sunrise,sunset`;
+  const marineURL=`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&timezone=Europe%2FParis&forecast_days=3&hourly=wave_height,wave_period,sea_level_height_msl`;
+  const [wr,mr]=await Promise.all([fetch(weatherURL),fetch(marineURL)]);
+  if(!wr.ok||!mr.ok)throw Error('Impossible de récupérer les prévisions météo/marines.');
+  const w=await wr.json(),m=await mr.json();
+  const now=new Date(), idx=w.hourly.time.findIndex(t=>new Date(t)>=now);
+  const i=Math.max(0,idx), mi=Math.max(0,m.hourly.time.findIndex(t=>new Date(t)>=now));
+  const wind=w.hourly.wind_speed_10m[i]??0,gust=w.hourly.wind_gusts_10m[i]??wind,wave=m.hourly.wave_height[mi]??0,rain=w.hourly.precipitation[i]??0;
+  $('temp').textContent=Math.round(w.hourly.temperature_2m[i])+'°';$('weatherDesc').textContent=weatherText(w.hourly.weather_code[i]);
+  $('wind').textContent=Math.round(wind);$('gust').textContent=Math.round(gust);$('waves').textContent=Number(wave).toFixed(1);$('rain').textContent=Number(rain).toFixed(1);$('feels').textContent=Math.round(w.hourly.apparent_temperature[i]);
+  const dayIndex=w.daily.time.indexOf(date);
+  if(dayIndex>=0){$('sunrise').textContent=localTime(w.daily.sunrise[dayIndex]);$('sunset').textContent=localTime(w.daily.sunset[dayIndex]);$('daylength').textContent=((new Date(w.daily.sunset[dayIndex])-new Date(w.daily.sunrise[dayIndex]))/3600000).toFixed(1)+' h'}
+  let coef=null;
+  // Les marées sont calculées à l'avance : cache local pour éviter de consommer
+  // une requête API à chaque actualisation météo.
+  const tideCacheKey='yport_tides_'+date;
+  let td=null;
+  try {
+   const cached=localStorage.getItem(tideCacheKey);
+   if(cached) td=JSON.parse(cached);
+  } catch (_) {}
+  if(!td){
+   let tr;
+   try {
+    tr=await fetch(`https://tide-data.com/api/v1/tides/${PORT}?date=${date}`,{
+      method:'GET', headers:{'Authorization':'Bearer '+TIDE_API_KEY,'Accept':'application/json'}, cache:'no-store'
+    });
+   } catch(networkError) {
+    throw Error('Impossible de joindre Tide Data depuis le navigateur. Cela peut venir du CORS du service. Détail : '+networkError.message);
+   }
+   const raw=await tr.text();
+   let body={}; try { body=JSON.parse(raw); } catch (_) { body={error:raw.slice(0,250)}; }
+   if(!tr.ok) throw Error('Tide Data (HTTP '+tr.status+') : '+(body.error||body.message||'Erreur inconnue'));
+   td=body;
+   try { localStorage.setItem(tideCacheKey,JSON.stringify(td)); } catch (_) {}
+  }
+  coef=td.coefficient??null;$('coef').textContent=coef??'—';
+  $('tides').innerHTML=(td.tides||[]).map(t=>`<div class="tide"><em>${t.type==='pleine_mer'?'PLEINE MER':'BASSE MER'}</em><b>${t.time}</b><small>${Number(t.height_m).toFixed(2)} m</small></div>`).join('')||'<span class="muted">Aucune marée disponible pour cette date.</span>';
+  const a=assess(wind,gust,wave,rain,coef);
+  [['kayak','kayakWhy',a.kayak],['swim','swimWhy',a.swim],['fish','fishWhy',a.fish]].forEach(([id,why,v])=>{setStatus(id,v[0],v[1]);$(why).textContent=v[2]});
+  const bad=[a.kayak[1],a.swim[1],a.fish[1]].filter(x=>x==='bad').length;
+  setStatus('overall',bad>=2?'Conditions difficiles':bad===1?'Vigilance recommandée':'Conditions météo plutôt calmes',bad>=2?'bad':bad===1?'warn':'good');
+  $('hourly').innerHTML=Array.from({length:12},(_,n)=>{let j=i+n;if(j>=w.hourly.time.length)return'';let k=Math.min(mi+n,m.hourly.time.length-1);return `<div class="hour"><small>${localTime(w.hourly.time[j])}</small><b>${Math.round(w.hourly.temperature_2m[j])}°</b><small>💨 ${Math.round(w.hourly.wind_speed_10m[j])} km/h</small><small>〰 ${Number(m.hourly.wave_height[k]??0).toFixed(1)} m</small></div>`}).join('');
+  $('updated').textContent='Actualisé à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ }catch(e){$('updated').textContent='Erreur de mise à jour';$('overall').textContent='Données incomplètes';$('overall').className='status bad';$('tides').innerHTML='<span class="error">'+e.message+'</span>';console.error(e)}
+}
+$('refresh').onclick=load;$('today').onclick=()=>{selectedDate=new Date();load()};$('tomorrow').onclick=()=>{selectedDate=new Date();selectedDate.setDate(selectedDate.getDate()+1);load()};
+load(); // Actualisation manuelle pour ne pas épuiser le quota mensuel de marées.
+</script></body></html>
